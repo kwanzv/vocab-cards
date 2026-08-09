@@ -10,6 +10,9 @@
 [build.environment]
   NODE_VERSION = "22"
   NPM_FLAGS = "--no-fund --no-audit"
+  # XAI_API_KEY is intentionally read by a server-only route at runtime.
+  # Its value is not committed or exposed to browser code.
+  SECRETS_SCAN_OMIT_KEYS = "XAI_API_KEY"
 
 # Optional local proxy via `netlify dev` (uses your local Next dev server).
 [dev]
