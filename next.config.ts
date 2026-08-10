@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: projectRoot,
   },
+  // Prefer runtime resolution for the AI SDK so server secrets are less likely to
+  // be snapshotted into Turbopack/Next build cache during compile.
+  serverExternalPackages: ["@ai-sdk/xai", "ai"],
 };
 
 export default nextConfig;

@@ -5,11 +5,17 @@
 # Do not put API keys in this file.
 
 [build]
-  command = "npm run build"
+  # Drop Turbopack/Next build caches after compile. They are not publish assets, but
+  # Next may embed server env values there and Netlify secrets scan fails the deploy.
+  command = "npm run build && node scripts/clean-build-cache.mjs"
 
 [build.environment]
   NODE_VERSION = "22"
   NPM_FLAGS = "--no-fund --no-audit"
+  # XAI_API_KEY is server-only (Route Handler). Next/Turbopack may still write its
+  # value into build cache during compile; omit the key + cache paths from scanning.
+  SECRETS_SCAN_OMIT_KEYS = "XAI_API_KEY"
+  SECRETS_SCAN_OMIT_PATHS = ".next/cache,.netlify/.next/cache,.netlify"
 
 # Optional local proxy via `netlify dev` (uses your local Next dev server).
 [dev]

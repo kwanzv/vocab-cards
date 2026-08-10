@@ -1,4 +1,4 @@
-import { xai } from "@ai-sdk/xai";
+import { createXai } from "@ai-sdk/xai";
 import { generateObject } from "ai";
 import { NextResponse } from "next/server";
 
@@ -10,12 +10,19 @@ export const maxDuration = 60;
 
 const MAX_WORD_LENGTH = 80;
 
+function getXaiApiKey(): string | undefined {
+  // Dynamic lookup avoids some static env inlining during bundling.
+  const key = process.env["XAI_API_KEY"];
+  return typeof key === "string" && key.trim() ? key.trim() : undefined;
+}
+
 export async function POST(request: Request) {
-  if (!process.env.XAI_API_KEY) {
+  const apiKey = getXaiApiKey();
+  if (!apiKey) {
     return NextResponse.json(
       {
         error:
-          "Server misconfigured: set XAI_API_KEY in .env.local (see .env.example).",
+          "Server misconfigured: XAI_API_KEY is missing. Locally set it in .env.local; on Netlify set it under Site configuration → Environment variables, then redeploy.",
       },
       { status: 500 },
     );
@@ -48,6 +55,8 @@ export async function POST(request: Request) {
   }
 
   try {
+    // Create the provider per request so the key is read at runtime on the server.
+    const xai = createXai({ apiKey });
     const { object } = await generateObject({
       model: xai.responses("grok-4.5"),
       schema: vocabEntrySchema,
